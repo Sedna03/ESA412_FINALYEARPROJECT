@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lidar Live Mapping</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="./styles.css?v=1.0.5" />
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div>
+        <h1>Lidar Live Mapping <small class="version-label">v1.0.8</small></h1>
+        <p>Connect via USB Serial or WiFi and render live 2D scan points.</p>
+      </div>
+      <div class="actions">
+        <label>
+          Connection Mode
+          <select id="connectionModeSelect">
+            <option value="usb" selected>USB Serial</option>
+            <option value="wifi">WiFi (TCP Bridge)</option>
+          </select>
+        </label>
+        <div id="usbSettings">
+          <label class="baud">
+            Baud
+            <select id="baudSelect">
+              <option value="9600">9600</option>
+              <option value="57600">57600</option>
+              <option value="115200">115200</option>
+              <option value="230400" selected>230400</option>
+            </select>
+          </label>
+        </div>
+        <div id="wifiSettings" style="display: none;">
+          <label>
+            WiFi Host:Port
+            <input type="text" id="wifiHostInput" placeholder="localhost:8081" value="localhost:8081" />
+          </label>
+        </div>
+        <button id="connectBtn">Connect</button>
+        <button id="disconnectBtn" disabled>Disconnect</button>
+        <button id="freezeBtn" disabled>Freeze</button>
+        <button id="resetViewBtn">Reset View</button>
+        <button id="exportPngBtn">Export PNG</button>
+        <button id="themeToggleBtn" class="theme-toggle" type="button" aria-pressed="false">
+          <span class="theme-icon" aria-hidden="true">LT</span>
+          <span id="themeToggleText">Light Mode</span>
+        </button>
+        <label class="history" for="historySlider">
+          History
+          <input id="historySlider" type="range" min="1" max="10" value="3" step="1" />
+          <span id="historyValue">3s</span>
+        </label>
+        <label class="toggle" for="legendToggle">
+          <input id="legendToggle" type="checkbox" checked />
+          Show Legend
+        </label>
+        <label class="toggle" for="intensityToggle">
+          <input id="intensityToggle" type="checkbox" />
+          Lidar Intensity
+        </label>
+      </div>
+    </header>
+
+    <section class="status-grid">
+      <div class="card"><span>Status</span><strong id="statusText">Idle</strong></div>
+      <div class="card"><span>Mode</span><strong id="mappingModeText">STATIC</strong></div>
+      <div class="card"><span>Yaw Mode</span><strong id="yawModeText">STATIC</strong></div>
+      <div class="card"><span>Packets/s</span><strong id="packetsText">0</strong></div>
+      <div class="card"><span>Checksum Errors/s</span><strong id="errorsText">0</strong></div>
+      <div class="card"><span>Points/s</span><strong id="pointsText">0</strong></div>
+      <div class="card"><span>Latest Angle</span><strong id="angleText">-</strong></div>
+      <div class="card"><span>Latest Distance</span><strong id="distanceText">-</strong></div>
+      <div class="card"><span>Pose X</span><strong id="poseXText">0.000 m</strong></div>
+      <div class="card"><span>Pose Y</span><strong id="poseYText">0.000 m</strong></div>
+      <div class="card"><span>Pose Yaw</span><strong id="poseYawText">0.0 deg</strong></div>
+      <div class="card"><span>SLAM</span><strong id="slamStatusText">OFFLINE</strong></div>
+      <div class="card"><span>SLAM Mode</span><strong id="slamModeText">MANUAL</strong></div>
+      <div class="card"><span>Loop Closure</span><strong id="slamLoopText">-</strong></div>
+      <div class="card"><span>IMU Roll</span><strong id="imuRollText">0.0 deg</strong></div>
+      <div class="card"><span>IMU Pitch</span><strong id="imuPitchText">0.0 deg</strong></div>
+      <div class="card"><span>IMU Yaw</span><strong id="imuYawText">0.0 deg</strong></div>
+      <div class="card"><span>IMU Filter</span><strong id="imuFilterRateText">0 Hz</strong></div>
+      <div class="card"><span>Scan Status</span><strong id="scanStatusText">-</strong></div>
+      <div class="card"><span>Scan Counts</span><strong id="scanCountsText">A:0 L:0 R:0</strong></div>
+      <div class="card"><span>Grid Seq</span><strong id="gridUpdateSeqText">0</strong></div>
+      <div class="card"><span>Stream Health</span><strong id="healthBadge" class="health health-unknown">UNKNOWN</strong></div>
+      <div class="card card-wide">
+        <span>Corruption Trend (10s)</span>
+        <strong id="corruptionText">-</strong>
+        <div id="corruptionTrend" class="trend" aria-label="Packet corruption trend"></div>
+      </div>
+      <div class="card"><span>Grid Packets/s</span><strong id="gridRateText">0</strong></div>
+      <div class="card"><span>Grid Timestamp</span><strong id="gridTimeText">-</strong></div>
+      <div class="card"><span>Grid Size</span><strong id="gridSizeText">-</strong></div>
+      <div class="card"><span>Grid Cells</span><strong id="gridCellsText">-</strong></div>
+      <div class="card"><span>Render FPS</span><strong id="renderFpsText">0</strong></div>
+      <div class="card"><span>Avg Render</span><strong id="renderTimeText">0 ms</strong></div>
+    </section>
+
+    <section class="viewer-tabs">
+      <div class="tab-buttons">
+        <button id="tabLidarBtn" class="tab-btn tab-active">LIDAR Points</button>
+        <button id="tabGridBtn" class="tab-btn">Occupancy Grid</button>
+        <button id="tabImuBtn" class="tab-btn">IMU Orientation</button>
+      </div>
+    </section>
+
+    <div class="content-with-sidebar">
+      <div class="main-content">
+
+    <section class="viewer-wrap" id="lidarViewerWrap">
+        <canvas id="mapCanvas" class="lidar-canvas" width="1000" height="1000"></canvas>
+        <div class="legend">
+          <span class="dot fresh"></span> Fresh points
+          <span class="dot stale"></span> Older points
+        </div>
+    </section>
+
+    <section class="viewer-wrap grid-viewer" id="gridViewerWrap" style="display: none;">
+        <div class="grid-controls">
+          <div class="grid-control-group">
+            <label>Grid Width (m): <input type="number" id="gridWidthInput" min="1" max="50" value="10" step="0.5" /></label>
+            <label>Grid Height (m): <input type="number" id="gridHeightInput" min="1" max="50" value="10" step="0.5" /></label>
+          </div>
+          <div class="grid-control-group">
+            <label>Resolution (cm): <input type="number" id="gridResolutionInput" min="1" max="100" value="5" step="0.5" /></label>
+            <label>Origin X (m): <input type="number" id="gridOriginXInput" value="0" step="0.1" /></label>
+          </div>
+          <div class="grid-control-group">
+            <label>Origin Y (m): <input type="number" id="gridOriginYInput" value="0" step="0.1" /></label>
+            <label class="toggle" for="gridAutoZoomCheck">
+              <input type="checkbox" id="gridAutoZoomCheck" checked />
+              Auto-zoom
+            </label>
+          </div>
+          <div class="grid-control-group">
+            <label>Warn Tilt (deg): <input type="number" id="tiltWarnInput" min="0" max="45" value="5" step="0.1" /></label>
+            <label>Reject Tilt (deg): <input type="number" id="tiltRejectInput" min="0" max="45" value="8" step="0.1" /></label>
+          </div>
+          <div class="grid-control-group">
+            <label class="toggle" for="lidarFilterCheck">
+              <input type="checkbox" id="lidarFilterCheck" checked />
+              Filter Enabled
+            </label>
+            <label>Mode:
+              <select id="lidarFilterModeSelect">
+                <option value="median" selected>Median-of-3</option>
+                <option value="average">Moving Average</option>
+              </select>
+            </label>
+          </div>
+          <div class="grid-control-group">
+            <label>Min Dist (m): <input type="number" id="lidarMinDistInput" min="0" max="20" value="0.1" step="0.1" /></label>
+            <label>Max Dist (m): <input type="number" id="lidarMaxDistInput" min="0" max="20" value="6.0" step="0.1" /></label>
+          </div>
+          <div class="grid-control-group">
+            <label>Jump Limit (m): <input type="number" id="lidarJumpLimitInput" min="0" max="5" value="1.0" step="0.1" /></label>
+            <label>Min Quality: <input type="number" id="lidarMinQualityInput" min="0" max="255" value="5" step="1" /></label>
+            <button id="setLidarFiltersBtn">Apply Lidar Filters</button>
+          </div>
+          <div class="grid-control-group">
+            <button id="modeStaticBtn">Static Mapping Mode</button>
+            <button id="modeDynamicBtn">Start Dynamic Mapping</button>
+            <button id="manualYawBtn">Manual Yaw Mode</button>
+            <button id="imuYawBtn">IMU Yaw Mode</button>
+          </div>
+          <div class="grid-control-group">
+            <button id="poseResetBtn">Reset Pose</button>
+            <button id="mapClearBtn">Clear Map</button>
+            <button id="requestGridBtn">Request Grid</button>
+            <button id="setTiltBtn">Set Tilt Limits</button>
+          </div>
+          <div class="grid-control-group">
+            <button id="slamStartBtn">SLAM Start</button>
+            <button id="slamPauseBtn">SLAM Pause</button>
+            <button id="slamStopBtn">SLAM Stop</button>
+            <button id="slamResetBtn">SLAM Reset Map</button>
+            <button id="slamSaveBtn">SLAM Save Map</button>
+            <button id="slamEstopBtn" class="danger-btn">E-Stop</button>
+          </div>
+          <div class="grid-heading-debug" aria-live="polite" aria-atomic="true">
+            <div class="grid-heading-debug-title">Robot Heading</div>
+            <div class="grid-heading-debug-row"><span>Heading</span><strong id="robotHeadingValue">0.0°</strong></div>
+            <div class="grid-heading-debug-row"><span>Source</span><strong id="robotHeadingSourceValue">NONE</strong></div>
+            <div class="grid-heading-debug-row"><span>Yaw Offset</span><strong id="robotYawOffsetValue">0.0°</strong></div>
+            <div class="grid-heading-debug-row"><span>Status</span><strong id="robotHeadingStaleValue">Heading stale</strong></div>
+          </div>
+          <div class="grid-control-group">
+            <button id="moveFwdBtn">Forward 20cm</button>
+            <button id="moveBackBtn">Backward 20cm</button>
+            <button id="moveLeftBtn">Left 20cm</button>
+            <button id="moveRightBtn">Right 20cm</button>
+            <button id="rotLeftBtn">Rotate Left 90&deg;</button>
+            <button id="rotRightBtn">Rotate Right 90&deg;</button>
+          </div>
+          <button id="gridResetViewBtn">Reset View</button>
+          <button id="gridExportPngBtn">Export PNG</button>
+          <button id="saveMapSdBtn" class="save-sd-btn" disabled>Save Map to SD</button>
+          <div id="sdStatusPanel" class="sd-status-panel sd-panel-ready" aria-live="polite" aria-atomic="true">
+            <div class="sd-status-header">
+              <span class="sd-status-label">SD Status</span>
+              <strong id="sdStatusText">Ready</strong>
+            </div>
+            <div class="sd-status-bar-track" aria-hidden="true">
+              <span id="sdStatusBar" class="sd-status-bar sd-status-ready"></span>
+            </div>
+            <div class="sd-status-meta">
+              <span id="sdStatusDetailText">Ready</span>
+              <span id="sdStatusTimestampText">--:--:--</span>
+              <span id="sdStatusFileText">-</span>
+            </div>
+          </div>
+        </div>
+        <canvas id="gridCanvas" class="occupancy-canvas" width="1000" height="1000"></canvas>
+        <div id="gridHoverInfo" class="grid-hover-info" hidden></div>
+        <div class="grid-legend"></div>
+    </section>
+
+    <section class="viewer-wrap imu-viewer" id="imuViewerWrap" style="display: none;">
+        <div class="imu-controls">
+          <div class="imu-stats">
+            <div class="stat-row">
+              <span class="stat-label">Roll:</span>
+              <span class="stat-value" id="imuRollValue">0.0°</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">Pitch:</span>
+              <span class="stat-value" id="imuPitchValue">0.0°</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">Yaw:</span>
+              <span class="stat-value" id="imuYawValue">0.0°</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">Status:</span>
+              <span class="stat-value" id="imuStatusValue">UNKNOWN</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">Filter Rate:</span>
+              <span class="stat-value" id="imuFilterHzValue">0 Hz</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">Quaternion:</span>
+              <span class="stat-value" id="imuQuaternionValue">[1, 0, 0, 0]</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">Calib Status:</span>
+              <span class="stat-value" id="imuCalStatusText">Idle</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">Calib Result:</span>
+              <span class="stat-value" id="imuCalResultValue">-</span>
+            </div>
+          </div>
+          <div class="imu-graph-controls" aria-label="IMU graph controls">
+            <div class="imu-graph-controls-row">
+              <button id="imuGraphPauseBtn" type="button">Pause</button>
+              <button id="imuGraphClearBtn" type="button">Clear</button>
+            </div>
+            <div class="imu-graph-controls-row">
+              <button id="imuRecalBtn" type="button" title="Re-run stationary IMU calibration">Recalibrate IMU</button>
+            </div>
+            <div class="imu-graph-controls-row">
+              <label for="imuGraphWindowSelect">Window</label>
+              <select id="imuGraphWindowSelect">
+                <option value="10">10s</option>
+                <option value="15">15s</option>
+                <option value="20" selected>20s</option>
+              </select>
+            </div>
+            <div class="imu-graph-controls-row imu-graph-toggles">
+              <label class="toggle" for="imuShowRoll"><input id="imuShowRoll" type="checkbox" checked /> Roll</label>
+              <label class="toggle" for="imuShowPitch"><input id="imuShowPitch" type="checkbox" checked /> Pitch</label>
+              <label class="toggle" for="imuShowYaw"><input id="imuShowYaw" type="checkbox" checked /> Yaw</label>
+            </div>
+          </div>
+        </div>
+        <canvas id="imuCanvas" class="imu-canvas"></canvas>
+    </section>
+
+      </div>
+
+      <!-- Fixed Sidebar: Serial Console and Monitor -->
+      <aside class="sidebar">
+        <!-- Serial Console Input -->
+        <div class="sidebar-section serial-console-section">
+          <h3>Serial Console</h3>
+          <div class="console-input-wrapper">
+            <input type="text" id="consoleInput" placeholder="Enter command..." />
+            <button id="consoleSendBtn">Send</button>
+          </div>
+        </div>
+
+        <!-- Stream Diagnostics Panel -->
+        <div class="sidebar-section stream-diagnostics-section">
+          <h3>Stream Diagnostics</h3>
+          <div id="diagMessageBanner" class="diag-message-banner state-unknown">Initializing...</div>
+          <div class="diagnostics-grid">
+            <div class="diag-row">
+              <span>LIDAR Age</span>
+              <strong id="diagLidarAge">-</strong>
+            </div>
+            <div class="diag-row">
+              <span>Grid Age</span>
+              <strong id="diagGridAge">-</strong>
+            </div>
+            <div class="diag-row">
+              <span>IMU Age</span>
+              <strong id="diagImuAge">-</strong>
+            </div>
+            <div class="diag-row">
+              <span>Pose Age</span>
+              <strong id="diagPoseAge">-</strong>
+            </div>
+            <div class="diag-row">
+              <span>Parser Resyncs</span>
+              <strong id="diagParserResyncs">0</strong>
+            </div>
+            <div class="diag-row">
+              <span>Dropped Bytes</span>
+              <strong id="diagDroppedBytes">0</strong>
+            </div>
+            <div class="diag-row">
+              <span>Buffer Size</span>
+              <strong id="diagBufferSize">0 B</strong>
+            </div>
+            <div class="diag-row">
+              <span>Raw Bytes/s</span>
+              <strong id="diagRawBytesRate">0 B/s</strong>
+            </div>
+            <div class="diag-row">
+              <span>Read Loop</span>
+              <strong id="diagReadLoop">Stopped</strong>
+            </div>
+            <div class="diag-row">
+              <span>Baud Rate</span>
+              <strong id="diagBaudRate">-</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Serial Monitor Output -->
+        <div class="sidebar-section serial-monitor-section">
+          <h3>Serial Monitor</h3>
+          <div id="perfMetrics" class="perf-metrics">fps:0 render_ms:0.0 grid_packets_received:0 lidar_packets_received:0 parser_errors:0 dropped_frames:0 point_history_size:0 console_log_size:0 grid_interval_ms:0.0 robot_interval_ms:0.0 status_interval_ms:0.0</div>
+          <div class="serial-monitor" id="serialMonitor"></div>
+        </div>
+      </aside>
+    </div>
+
+    <section class="notes">
+      <p>Commands on STM32 monitor: keep motor running fast enough, then send lidar start command if needed.</p>
+      <p>This app expects AA55 scan frames with YDLidar-style packet checksum.</p>
+      <p>Shortcuts: Ctrl+Shift+C connect, Ctrl+Shift+D disconnect, Ctrl+Shift+R reset view.</p>
+    </section>
+
+    <section class="event-log" aria-labelledby="eventLogHeading">
+      <div class="event-log-head">
+        <h2 id="eventLogHeading">Event Log</h2>
+      </div>
+      <ul id="eventLogList" class="event-log-list" aria-live="polite" aria-relevant="additions">
+        <li class="event-log-empty">No events yet.</li>
+      </ul>
+    </section>
+  </main>
+
+  <dialog id="disconnectDialog">
+    <form method="dialog">
+      <p>Disconnect from the serial stream?</p>
+      <div class="dialog-actions">
+        <button id="cancelDisconnectBtn" value="cancel">Cancel</button>
+        <button id="confirmDisconnectBtn" value="confirm">Disconnect</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="./app.js?v=1.0.9"></script>
+</body>
+</html>

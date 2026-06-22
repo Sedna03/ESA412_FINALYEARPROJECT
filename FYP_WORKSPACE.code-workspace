@@ -1,0 +1,23 @@
+{
+	"folders": [
+		{
+			"name": "FYP_V2",
+			"path": "."
+		},
+		{
+			"name": "FYP_V1",
+			"path": "../FYP_V1"
+		},
+		{
+			"name": "LidarVisualizerApp",
+			"path": "../LidarVisualizerApp"
+		},
+		{
+			"name": "nucleo_testing",
+			"path": "../nucleo_testing"
+		}
+	],
+	"settings": {
+		"liveServer.settings.multiRootWorkspaceName": "FYP_V2"
+	}
+}

@@ -1,0 +1,142 @@
+<mxfile host="Electron" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/29.0.3 Chrome/140.0.7339.249 Electron/38.7.0 Safari/537.36" version="29.0.3">
+  <diagram name="Page-1" id="fhepTb3XipvREJDPWRqr">
+    <mxGraphModel dx="2037" dy="1270" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="zUJ9nX3AGpWjLy-aKTRt-23" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="zUJ9nX3AGpWjLy-aKTRt-1" target="zUJ9nX3AGpWjLy-aKTRt-2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="zUJ9nX3AGpWjLy-aKTRt-1" value="Start" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="210" y="40" width="120" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="zUJ9nX3AGpWjLy-aKTRt-2" value="Define Problem &amp;amp; Select Hardware" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="210" y="150" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="zUJ9nX3AGpWjLy-aKTRt-3" value="" style="rounded=0;whiteSpace=wrap;html=1;align=center;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="150" y="240" width="390" height="330" as="geometry" />
+        </mxCell>
+        <mxCell id="zUJ9nX3AGpWjLy-aKTRt-25" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="zUJ9nX3AGpWjLy-aKTRt-4" target="zUJ9nX3AGpWjLy-aKTRt-6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="zUJ9nX3AGpWjLy-aKTRt-4" value="Literature Review: SLAM &amp;amp; SWaP Constraints" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="195" y="280" width="150" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="zUJ9nX3AGpWjLy-aKTRt-26" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="zUJ9nX3AGpWjLy-aKTRt-6" target="zUJ9nX3AGpWjLy-aKTRt-7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="zUJ9nX3AGpWjLy-aKTRt-6" value="Connect YDLIDAR X3 to PC" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="195" y="340" width="150" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="zUJ9nX3AGpWjLy-aKTRt-28" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="zUJ9nX3AGpWjLy-aKTRt-7" target="zUJ9nX3AGpWjLy-aKTRt-8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="zUJ9nX3AGpWjLy-aKTRt-7" value="Visualize Data in LidarViewer" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="195" y="400" width="150" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="zUJ9nX3AGpWjLy-aKTRt-29" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="zUJ9nX3AGpWjLy-aKTRt-8" target="zUJ9nX3AGpWjLy-aKTRt-10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="zUJ9nX3AGpWjLy-aKTRt-8" value="Is Data Stable?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="230" y="460" width="80" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="zUJ9nX3AGpWjLy-aKTRt-9" value="" style="rounded=0;whiteSpace=wrap;html=1;align=center;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="150" y="600" width="240" height="190" as="geometry" />
+        </mxCell>
+        <mxCell id="zUJ9nX3AGpWjLy-aKTRt-30" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="zUJ9nX3AGpWjLy-aKTRt-10" target="zUJ9nX3AGpWjLy-aKTRt-6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="zUJ9nX3AGpWjLy-aKTRt-10" value="Troubleshoort Wiring / Baudrate" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="360" y="480" width="150" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="zUJ9nX3AGpWjLy-aKTRt-32" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="zUJ9nX3AGpWjLy-aKTRt-11" target="zUJ9nX3AGpWjLy-aKTRt-12">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="zUJ9nX3AGpWjLy-aKTRt-11" value="Interface STM32 with LiDAR" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="195" y="650" width="150" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="zUJ9nX3AGpWjLy-aKTRt-12" value="Develop Data Acquisition Driver" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="195" y="720" width="150" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="zUJ9nX3AGpWjLy-aKTRt-13" value="" style="rounded=0;whiteSpace=wrap;html=1;align=center;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="150" y="820" width="240" height="260" as="geometry" />
+        </mxCell>
+        <mxCell id="zUJ9nX3AGpWjLy-aKTRt-34" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="zUJ9nX3AGpWjLy-aKTRt-14" target="zUJ9nX3AGpWjLy-aKTRt-15">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="zUJ9nX3AGpWjLy-aKTRt-14" value="Develop 2D Scan Matching" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="195" y="870" width="150" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="zUJ9nX3AGpWjLy-aKTRt-35" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="zUJ9nX3AGpWjLy-aKTRt-15" target="zUJ9nX3AGpWjLy-aKTRt-16">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="zUJ9nX3AGpWjLy-aKTRt-15" value="Integrate IMU Fusion" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="195" y="940" width="150" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="zUJ9nX3AGpWjLy-aKTRt-16" value="Implement Graph Optimization" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="195" y="1010" width="150" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="zUJ9nX3AGpWjLy-aKTRt-17" value="" style="rounded=0;whiteSpace=wrap;html=1;align=center;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="470" y="600" width="240" height="190" as="geometry" />
+        </mxCell>
+        <mxCell id="zUJ9nX3AGpWjLy-aKTRt-37" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="zUJ9nX3AGpWjLy-aKTRt-18" target="zUJ9nX3AGpWjLy-aKTRt-19">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="zUJ9nX3AGpWjLy-aKTRt-18" value="Flight Tests in GPS-Denied Zone" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="515" y="650" width="150" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="zUJ9nX3AGpWjLy-aKTRt-38" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="zUJ9nX3AGpWjLy-aKTRt-19" target="zUJ9nX3AGpWjLy-aKTRt-20">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="zUJ9nX3AGpWjLy-aKTRt-19" value="Collect Trajectory Data" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="515" y="720" width="150" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="zUJ9nX3AGpWjLy-aKTRt-39" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" parent="1" source="zUJ9nX3AGpWjLy-aKTRt-20" target="zUJ9nX3AGpWjLy-aKTRt-21">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="zUJ9nX3AGpWjLy-aKTRt-20" value="Analyze Results vs Objectives" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="515" y="820" width="150" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="zUJ9nX3AGpWjLy-aKTRt-40" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="zUJ9nX3AGpWjLy-aKTRt-21" target="zUJ9nX3AGpWjLy-aKTRt-22">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="zUJ9nX3AGpWjLy-aKTRt-21" value="Thesis Writing" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="515" y="890" width="150" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="zUJ9nX3AGpWjLy-aKTRt-22" value="End" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="530" y="960" width="120" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="zUJ9nX3AGpWjLy-aKTRt-24" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="zUJ9nX3AGpWjLy-aKTRt-2" target="zUJ9nX3AGpWjLy-aKTRt-4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="zUJ9nX3AGpWjLy-aKTRt-31" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="zUJ9nX3AGpWjLy-aKTRt-8" target="zUJ9nX3AGpWjLy-aKTRt-11">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="zUJ9nX3AGpWjLy-aKTRt-33" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="zUJ9nX3AGpWjLy-aKTRt-12" target="zUJ9nX3AGpWjLy-aKTRt-14">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="zUJ9nX3AGpWjLy-aKTRt-36" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="zUJ9nX3AGpWjLy-aKTRt-16" target="zUJ9nX3AGpWjLy-aKTRt-18">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="zUJ9nX3AGpWjLy-aKTRt-41" value="&lt;b&gt;Phase 1: Sensor Verification&lt;/b&gt;" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="360" y="240" width="180" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="zUJ9nX3AGpWjLy-aKTRt-42" value="&lt;b&gt;Phase 2: Embedded Integration&lt;/b&gt;" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="270" y="600" width="120" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="zUJ9nX3AGpWjLy-aKTRt-43" value="&lt;b&gt;Phase 3: SLAM Implementation&lt;/b&gt;" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="270" y="820" width="120" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="zUJ9nX3AGpWjLy-aKTRt-44" value="&lt;b&gt;Phase 4: Validation&lt;/b&gt;" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="590" y="600" width="120" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="zUJ9nX3AGpWjLy-aKTRt-45" value="Yes" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="220" y="540" width="60" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="zUJ9nX3AGpWjLy-aKTRt-46" value="No" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="300" y="470" width="60" height="30" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

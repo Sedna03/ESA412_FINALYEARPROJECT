@@ -1,0 +1,807 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ESP8266 WiFi Setup</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f8fb;
+      --panel: #ffffff;
+      --panel-2: #eef3f8;
+      --text: #17202a;
+      --muted: #667487;
+      --border: #d8e0ea;
+      --accent: #0f766e;
+      --accent-strong: #0b5f59;
+      --warn: #b45309;
+      --danger: #b91c1c;
+      --ok: #15803d;
+      --shadow: 0 18px 48px rgba(26, 41, 61, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.5;
+    }
+
+    .shell {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 32px 0;
+    }
+
+    header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(2rem, 4vw, 3.4rem);
+      line-height: 1.05;
+      letter-spacing: 0;
+    }
+
+    p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #ffffff;
+      padding: 11px 16px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 120ms ease, transform 120ms ease, opacity 120ms ease;
+    }
+
+    button:hover {
+      background: var(--accent-strong);
+      transform: translateY(-1px);
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.48;
+      transform: none;
+    }
+
+    button.secondary {
+      background: #243142;
+    }
+
+    button.secondary:hover {
+      background: #162130;
+    }
+
+    button.ghost {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    button.ghost:hover {
+      background: var(--panel-2);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    .toolbar select {
+      width: auto;
+      min-width: 130px;
+      background: #ffffff;
+      font-weight: 700;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+
+    .panel h2 {
+      margin: 0 0 16px;
+      font-size: 1.08rem;
+      line-height: 1.2;
+    }
+
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .metric {
+      min-height: 76px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fbfcfe;
+      padding: 12px;
+    }
+
+    .metric span {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .metric strong {
+      display: block;
+      overflow-wrap: anywhere;
+      font-size: 1rem;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    input,
+    select {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--text);
+      padding: 11px 12px;
+      font-size: 0.96rem;
+      outline: none;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+    }
+
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 16px;
+      padding: 4px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--panel-2);
+    }
+
+    .mode-tabs button {
+      background: transparent;
+      color: var(--muted);
+      border-radius: 6px;
+      padding: 10px;
+    }
+
+    .mode-tabs button.active {
+      background: #ffffff;
+      color: var(--text);
+      box-shadow: 0 6px 16px rgba(26, 41, 61, 0.1);
+    }
+
+    .section {
+      display: none;
+    }
+
+    .section.active {
+      display: grid;
+      gap: 16px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .networks {
+      display: grid;
+      gap: 8px;
+      max-height: 320px;
+      overflow: auto;
+      padding-right: 4px;
+    }
+
+    .network-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      gap: 10px;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fbfcfe;
+      color: var(--text);
+      padding: 11px 12px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .network-row:hover,
+    .network-row.selected {
+      border-color: var(--accent);
+      background: #eefaf8;
+      color: var(--text);
+    }
+
+    .network-row strong {
+      overflow-wrap: anywhere;
+      color: var(--text);
+    }
+
+    .tag {
+      border-radius: 999px;
+      background: var(--panel-2);
+      color: var(--muted);
+      padding: 3px 8px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .message {
+      min-height: 28px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .message.ok {
+      color: var(--ok);
+    }
+
+    .message.warn {
+      color: var(--warn);
+    }
+
+    .message.error {
+      color: var(--danger);
+    }
+
+    .log {
+      min-height: 180px;
+      max-height: 280px;
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #101820;
+      color: #d8f4ee;
+      padding: 12px;
+      font-family: "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+      font-size: 0.82rem;
+      white-space: pre-wrap;
+    }
+
+    .hint {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 820px) {
+      header {
+        display: grid;
+      }
+
+      .toolbar {
+        justify-content: flex-start;
+      }
+
+      .grid,
+      .status-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .network-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div>
+        <h1>ESP8266 WiFi Setup</h1>
+        <p>Configure hotspot or router mode over USB with Chrome or Edge Web Serial.</p>
+      </div>
+      <div class="toolbar">
+        <select id="baudSelect" aria-label="Serial baud rate">
+          <option value="460800" selected>460800 baud</option>
+          <option value="115200">115200 baud</option>
+          <option value="230400">230400 baud</option>
+          <option value="74880">74880 baud</option>
+        </select>
+        <button id="connectBtn">Connect USB</button>
+        <button id="refreshBtn" class="ghost" disabled>Refresh</button>
+        <button id="rebootBtn" class="secondary" disabled>Reboot</button>
+      </div>
+    </header>
+
+    <section class="grid">
+      <div class="panel">
+        <h2>Device Status</h2>
+        <div class="status-grid">
+          <div class="metric"><span>USB</span><strong id="usbState">Disconnected</strong></div>
+          <div class="metric"><span>Saved Mode</span><strong id="savedMode">-</strong></div>
+          <div class="metric"><span>Runtime Mode</span><strong id="runtimeMode">-</strong></div>
+          <div class="metric"><span>WiFi Status</span><strong id="wifiStatus">-</strong></div>
+          <div class="metric"><span>Current WiFi</span><strong id="activeSsid">-</strong></div>
+          <div class="metric"><span>IP Address</span><strong id="ipAddress">-</strong></div>
+          <div class="metric"><span>Bridge</span><strong id="bridgePorts">-</strong></div>
+        </div>
+        <p class="hint">Use the same baud as the firmware. Keep the STM32 quiet or disconnected while saving settings.</p>
+      </div>
+
+      <div class="panel">
+        <h2>WiFi Mode</h2>
+        <div class="mode-tabs" role="tablist" aria-label="WiFi mode">
+          <button id="modeStaBtn" type="button" class="active">Router</button>
+          <button id="modeApBtn" type="button">Hotspot</button>
+        </div>
+
+        <div id="staSection" class="section active">
+          <div class="actions">
+            <button id="scanBtn" type="button" disabled>Scan WiFi</button>
+          </div>
+          <div id="networkList" class="networks" aria-live="polite"></div>
+          <div class="form-grid">
+            <label>
+              Router SSID
+              <input id="staSsid" maxlength="32" autocomplete="off" />
+            </label>
+            <label>
+              Router Password
+              <input id="staPassword" type="password" maxlength="64" autocomplete="new-password" placeholder="Leave blank to keep saved password" />
+            </label>
+          </div>
+        </div>
+
+        <div id="apSection" class="section">
+          <div class="form-grid">
+            <label>
+              Hotspot SSID
+              <input id="apSsid" maxlength="32" autocomplete="off" />
+            </label>
+            <label>
+              Hotspot Password
+              <input id="apPassword" type="password" maxlength="64" autocomplete="new-password" placeholder="Leave blank to keep saved password" />
+            </label>
+            <label>
+              Hotspot Channel
+              <select id="apChannel"></select>
+            </label>
+          </div>
+        </div>
+
+        <div class="actions" style="margin-top: 16px;">
+          <button id="saveBtn" disabled>Save</button>
+          <button id="applyBtn" class="secondary" disabled>Apply</button>
+        </div>
+        <div id="message" class="message" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="panel" style="margin-top: 18px;">
+      <h2>Serial Log</h2>
+      <div id="log" class="log"></div>
+    </section>
+  </main>
+
+  <script>
+    const DEFAULT_BAUD_RATE = 460800;
+    const connectBtn = document.getElementById("connectBtn");
+    const baudSelect = document.getElementById("baudSelect");
+    const refreshBtn = document.getElementById("refreshBtn");
+    const rebootBtn = document.getElementById("rebootBtn");
+    const scanBtn = document.getElementById("scanBtn");
+    const saveBtn = document.getElementById("saveBtn");
+    const applyBtn = document.getElementById("applyBtn");
+    const modeStaBtn = document.getElementById("modeStaBtn");
+    const modeApBtn = document.getElementById("modeApBtn");
+    const staSection = document.getElementById("staSection");
+    const apSection = document.getElementById("apSection");
+    const networkList = document.getElementById("networkList");
+    const message = document.getElementById("message");
+    const log = document.getElementById("log");
+    const fields = {
+      usbState: document.getElementById("usbState"),
+      savedMode: document.getElementById("savedMode"),
+      runtimeMode: document.getElementById("runtimeMode"),
+      wifiStatus: document.getElementById("wifiStatus"),
+      activeSsid: document.getElementById("activeSsid"),
+      ipAddress: document.getElementById("ipAddress"),
+      bridgePorts: document.getElementById("bridgePorts"),
+      staSsid: document.getElementById("staSsid"),
+      staPassword: document.getElementById("staPassword"),
+      apSsid: document.getElementById("apSsid"),
+      apPassword: document.getElementById("apPassword"),
+      apChannel: document.getElementById("apChannel"),
+    };
+
+    let port = null;
+    let reader = null;
+    let writer = null;
+    let rxText = "";
+    let selectedMode = "sta";
+    let savedState = null;
+    let networks = [];
+    let lastRxAt = 0;
+    let responseTimer = null;
+    let statePollTimer = null;
+    let formDirty = false;
+
+    for (let channel = 1; channel <= 13; channel += 1) {
+      const option = document.createElement("option");
+      option.value = String(channel);
+      option.textContent = String(channel);
+      fields.apChannel.append(option);
+    }
+
+    function setMessage(text, level = "") {
+      message.textContent = text;
+      message.className = `message ${level}`;
+    }
+
+    function appendLog(text) {
+      const stamp = new Date().toLocaleTimeString([], { hour12: false });
+      log.textContent += `[${stamp}] ${text}\n`;
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function setConnectedUi(connected) {
+      fields.usbState.textContent = connected ? `Connected @ ${baudSelect.value}` : "Disconnected";
+      connectBtn.textContent = connected ? "Disconnect" : "Connect USB";
+      baudSelect.disabled = connected;
+      refreshBtn.disabled = !connected;
+      rebootBtn.disabled = !connected;
+      scanBtn.disabled = !connected;
+      saveBtn.disabled = !connected;
+      applyBtn.disabled = !connected;
+    }
+
+    function setMode(mode) {
+      selectedMode = mode === "ap" ? "ap" : "sta";
+      modeStaBtn.classList.toggle("active", selectedMode === "sta");
+      modeApBtn.classList.toggle("active", selectedMode === "ap");
+      staSection.classList.toggle("active", selectedMode === "sta");
+      apSection.classList.toggle("active", selectedMode === "ap");
+    }
+
+    function renderState(state) {
+      const shouldSyncForm = !savedState || (!formDirty && !isConfigFieldFocused());
+      savedState = state;
+      fields.savedMode.textContent = state.savedMode || "-";
+      fields.runtimeMode.textContent = state.runtimeMode || "-";
+      fields.wifiStatus.textContent = state.wifiStatus || "-";
+      fields.activeSsid.textContent = getDisplayActiveSsid(state);
+      fields.ipAddress.textContent = state.ip || "-";
+      fields.bridgePorts.textContent = `TCP ${state.tcpPort || "-"} / WS ${state.wsPort || "-"}`;
+      fields.staPassword.placeholder = state.staPasswordSet ? "Saved password set; leave blank to keep it" : "No saved password";
+      fields.apPassword.placeholder = state.apPasswordSet ? "Saved password set; leave blank to keep it" : "No saved password";
+      if (shouldSyncForm) {
+        fields.staSsid.value = state.staSsid || "";
+        fields.apSsid.value = state.apSsid || "";
+        fields.apChannel.value = String(state.apChannel || 5);
+        fields.staPassword.value = "";
+        fields.apPassword.value = "";
+        setMode(state.savedMode || "sta");
+      }
+    }
+
+    function getDisplayActiveSsid(state) {
+      if (state.activeSsid) return state.activeSsid;
+      if (state.runtimeMode === "sta" && state.wifiStatus === "connected" && state.staSsid) {
+        return state.staSsid;
+      }
+      if ((state.runtimeMode === "ap" || state.runtimeMode === "fallback_ap") && state.apSsid) {
+        return state.apSsid;
+      }
+      return "-";
+    }
+
+    function isConfigFieldFocused() {
+      return [
+        fields.staSsid,
+        fields.staPassword,
+        fields.apSsid,
+        fields.apPassword,
+        fields.apChannel,
+      ].includes(document.activeElement);
+    }
+
+    function markFormDirty() {
+      formDirty = true;
+    }
+
+    function renderNetworks() {
+      networkList.replaceChildren();
+      if (networks.length === 0) {
+        const empty = document.createElement("p");
+        empty.textContent = "No scanned networks yet.";
+        networkList.append(empty);
+        return;
+      }
+
+      networks
+        .slice()
+        .sort((a, b) => Number(b.rssi || -999) - Number(a.rssi || -999))
+        .forEach((network) => {
+          const row = document.createElement("button");
+          row.type = "button";
+          row.className = "network-row";
+          row.innerHTML = `
+            <strong></strong>
+            <span class="tag"></span>
+            <span class="tag"></span>
+          `;
+          row.querySelector("strong").textContent = network.ssid || "(hidden)";
+          row.querySelectorAll(".tag")[0].textContent = `${network.rssi} dBm`;
+          row.querySelectorAll(".tag")[1].textContent = network.encryption || "unknown";
+          row.addEventListener("click", () => {
+            fields.staSsid.value = network.ssid || "";
+            formDirty = true;
+            document.querySelectorAll(".network-row").forEach((item) => item.classList.remove("selected"));
+            row.classList.add("selected");
+          });
+          networkList.append(row);
+        });
+    }
+
+    async function sendCommand(command) {
+      if (!writer) {
+        setMessage("USB is not connected.", "error");
+        return;
+      }
+      appendLog(`TX ${command}`);
+      const encoder = new TextEncoder();
+      await writer.write(encoder.encode(`${command}\n`));
+      scheduleResponseCheck(command);
+    }
+
+    function scheduleResponseCheck(command) {
+      clearTimeout(responseTimer);
+      const startedAt = performance.now();
+      responseTimer = window.setTimeout(() => {
+        if (!port || lastRxAt > startedAt) return;
+        setMessage(`No response to ${command}. Check that the new firmware is uploaded, baud is ${baudSelect.value}, and STM32 is disconnected or quiet.`, "error");
+        appendLog("No RX from ESP8266. Try disconnecting/reconnecting USB, press reset on the ESP8266, or try 115200 if this firmware was not flashed yet.");
+      }, command === "CFG:SCAN" ? 9000 : 1800);
+    }
+
+    function handleLine(line) {
+      if (!line) return;
+      lastRxAt = performance.now();
+      clearTimeout(responseTimer);
+      appendLog(`RX ${line}`);
+
+      if (line.startsWith("CFG:STATE ")) {
+        try {
+          renderState(JSON.parse(line.slice(10)));
+          setMessage("State refreshed.", "ok");
+        } catch (error) {
+          setMessage(`State parse failed: ${error.message}`, "error");
+        }
+      } else if (line === "CFG:SCAN_BEGIN") {
+        networks = [];
+        renderNetworks();
+        setMessage("Scanning WiFi networks...", "warn");
+      } else if (line.startsWith("CFG:NET ")) {
+        try {
+          networks.push(JSON.parse(line.slice(8)));
+          renderNetworks();
+        } catch (error) {
+          appendLog(`Parse warning: ${error.message}`);
+        }
+      } else if (line.startsWith("CFG:SCAN_DONE")) {
+        setMessage(`Scan complete: ${networks.length} network(s) found.`, "ok");
+        window.setTimeout(() => sendCommand("CFG:GET"), 250);
+      } else if (line.startsWith("CFG:OK")) {
+        setMessage(line.replace("CFG:OK", "OK").trim(), "ok");
+        if (line.includes("saved")) {
+          formDirty = false;
+        }
+        window.setTimeout(() => sendCommand("CFG:GET"), 300);
+      } else if (line.startsWith("CFG:ERR")) {
+        setMessage(line.replace("CFG:ERR", "Error").trim(), "error");
+      }
+    }
+
+    function startStatePolling() {
+      clearInterval(statePollTimer);
+      statePollTimer = window.setInterval(() => {
+        if (port && writer) {
+          sendCommand("CFG:GET");
+        }
+      }, 5000);
+    }
+
+    function stopStatePolling() {
+      clearInterval(statePollTimer);
+      statePollTimer = null;
+    }
+
+    async function readLoop() {
+      const decoder = new TextDecoder();
+      while (port && port.readable) {
+        reader = port.readable.getReader();
+        try {
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            rxText += decoder.decode(value, { stream: true });
+            let newlineIndex = rxText.indexOf("\n");
+            while (newlineIndex >= 0) {
+              const line = rxText.slice(0, newlineIndex).replace(/\r$/, "");
+              rxText = rxText.slice(newlineIndex + 1);
+              handleLine(line);
+              newlineIndex = rxText.indexOf("\n");
+            }
+          }
+        } catch (error) {
+          appendLog(`Read stopped: ${error.message}`);
+        } finally {
+          reader.releaseLock();
+          reader = null;
+        }
+      }
+    }
+
+    async function connectUsb() {
+      if (port) {
+        await disconnectUsb();
+        return;
+      }
+
+      if (!("serial" in navigator)) {
+        setMessage("Web Serial is only available in Chrome or Edge over HTTPS/file/local.", "error");
+        return;
+      }
+
+      try {
+        port = await navigator.serial.requestPort();
+        const baudRate = Number(baudSelect.value) || DEFAULT_BAUD_RATE;
+        await port.open({ baudRate, dataBits: 8, stopBits: 1, parity: "none", flowControl: "none" });
+        if (typeof port.setSignals === "function") {
+          await port.setSignals({ dataTerminalReady: false, requestToSend: false });
+        }
+        writer = port.writable.getWriter();
+        setConnectedUi(true);
+        setMessage("USB connected.", "ok");
+        void readLoop();
+        window.setTimeout(() => sendCommand("CFG:GET"), 1200);
+        startStatePolling();
+      } catch (error) {
+        setMessage(`USB connect failed: ${error.message}`, "error");
+        port = null;
+        writer = null;
+        setConnectedUi(false);
+      }
+    }
+
+    async function disconnectUsb() {
+      try {
+        if (reader) await reader.cancel();
+        if (writer) {
+          writer.releaseLock();
+          writer = null;
+        }
+        if (port) await port.close();
+      } catch (error) {
+        appendLog(`Disconnect warning: ${error.message}`);
+      } finally {
+        port = null;
+        clearTimeout(responseTimer);
+        stopStatePolling();
+        setConnectedUi(false);
+        setMessage("USB disconnected.", "warn");
+      }
+    }
+
+    function buildSavePayload() {
+      const payload = { mode: selectedMode };
+      if (selectedMode === "sta") {
+        payload.staSsid = fields.staSsid.value.trim();
+        if (fields.staPassword.value.length > 0) {
+          payload.staPassword = fields.staPassword.value;
+        }
+      } else {
+        payload.apSsid = fields.apSsid.value.trim();
+        payload.apChannel = Number(fields.apChannel.value) || 5;
+        if (fields.apPassword.value.length > 0) {
+          payload.apPassword = fields.apPassword.value;
+        }
+      }
+      return payload;
+    }
+
+    connectBtn.addEventListener("click", connectUsb);
+    refreshBtn.addEventListener("click", () => sendCommand("CFG:GET"));
+    scanBtn.addEventListener("click", () => sendCommand("CFG:SCAN"));
+    applyBtn.addEventListener("click", () => sendCommand("CFG:APPLY"));
+    rebootBtn.addEventListener("click", () => sendCommand("CFG:REBOOT"));
+    saveBtn.addEventListener("click", () => {
+      const payload = buildSavePayload();
+      if (payload.mode === "sta" && !payload.staSsid) {
+        setMessage("Router SSID is required.", "error");
+        return;
+      }
+      if (payload.mode === "ap" && !payload.apSsid) {
+        setMessage("Hotspot SSID is required.", "error");
+        return;
+      }
+      if (payload.apPassword && payload.apPassword.length < 8) {
+        setMessage("Hotspot password must be blank or at least 8 characters.", "error");
+        return;
+      }
+      sendCommand(`CFG:SAVE ${JSON.stringify(payload)}`);
+    });
+    modeStaBtn.addEventListener("click", () => {
+      markFormDirty();
+      setMode("sta");
+    });
+    modeApBtn.addEventListener("click", () => {
+      markFormDirty();
+      setMode("ap");
+    });
+    fields.staSsid.addEventListener("input", markFormDirty);
+    fields.staPassword.addEventListener("input", markFormDirty);
+    fields.apSsid.addEventListener("input", markFormDirty);
+    fields.apPassword.addEventListener("input", markFormDirty);
+    fields.apChannel.addEventListener("change", markFormDirty);
+
+    setConnectedUi(false);
+    renderNetworks();
+  </script>
+</body>
+</html>
